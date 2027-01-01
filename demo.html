@@ -1,0 +1,50 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>TaskFlow · интерактивная версия</title><style>
+*{box-sizing:border-box}body{margin:0;background:#201e27;color:#f8f2fd;font:16px/1.45 system-ui,Arial,sans-serif}
+[hidden]{display:none!important}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2px solid #d5bbff;outline-offset:3px}
+main{width:min(980px,calc(100% - 34px));margin:auto;padding:30px 0 42px}.meta{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.04em}.meta span{font-size:12px;color:#d9c9e6}h1{font-size:clamp(29px,5.2vw,48px);line-height:1.04;letter-spacing:-.06em;margin:28px 0 7px}p{margin:0;color:#e3d6e8}
+.project-tabs,.filters{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}.tab,.filter,.reset,.move{min-height:44px;background:transparent;border:1px solid #7d6d94;padding:6px 11px;border-radius:7px;font-size:13px;font-weight:700}
+.tab[aria-pressed=true],.filter[aria-pressed=true]{color:#1f162a;background:#d1bafa;border-color:#d1bafa}
+.tab:hover,.filter:hover,.reset:hover,.move:hover{box-shadow:0 0 0 1px #e2c7ff inset}
+.workspace{padding:17px;margin-top:14px;background:#282432;border:1px solid #645674;border-radius:13px}
+h2{font-size:24px;line-height:1.05;letter-spacing:-.04em;margin:0 0 8px}progress{width:100%;height:10px;display:block;margin:7px 0 14px;accent-color:#ba9fe9}
+output{font-size:13px;color:#ddd3e6;font-weight:700}.task-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;list-style:none}
+.task{background:#332c40;border-radius:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:10px;min-width:0}
+.task h3{margin:0;font-size:14px;line-height:1.23}.task p{margin:2px 0 0;color:#dccdea;font-size:12px}.move{font-size:12px}.resetbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}.reset{font-size:12px}.resetbar p,#empty{font-size:13px}#message{font-size:13px;margin-top:7px;min-height:19px}
+@media(max-width:620px){main{width:calc(100% - 24px);padding-top:18px}.workspace{padding:12px}.task-list{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="meta"><div class="brand">TaskFlow</div><span>Офлайн · вымышленные данные</span></div>
+<h1>Проекты команды</h1><p>Выберите проект и меняйте статусы задач. Прогресс пересчитывается сразу.</p>
+<div class="project-tabs" id="projects" aria-label="Проекты"></div>
+<section class="workspace" aria-labelledby="project-title"><h2 id="project-title"></h2><output id="summary"></output><progress id="progress" max="100" aria-label="Процент готовых задач"></progress>
+<div class="filters" id="filters" aria-label="Фильтр задач"></div><ul id="tasks" class="task-list"></ul><p id="empty" hidden>В этом статусе пока нет задач.</p><p id="message" aria-live="polite"></p></section>
+<div class="resetbar"><button class="reset" type="button" id="reset">Сбросить пример</button><p>Изменения не сохраняются после закрытия или перезагрузки файла.</p></div>
+</main><script>
+'use strict';
+const base=[['Новый сайт',[['Бриф и структура',2],['Первый экран',2],['Адаптация под телефон',2],['Проверка форм',1]]],['Мобильное приложение',[['Сценарии',2],['Вход и профиль',2],['Экран каталога',1],['Поиск',0],['Уведомления',0]]],['Маркетинг',[['Подготовить визуалы',2],['Собрать отчёт',2]]]];
+let data=structuredClone(base), project=0, filter=-1;
+const words=['К выполнению','В работе','Готово'],next=['Начать','Завершить','Вернуть в очередь'];
+const find=id=>document.getElementById(id);
+function el(parent,tag,text,cls){const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;}
+function b(parent,text,cls,active){const node=el(parent,'button',text,cls);node.type='button';if(typeof active==='boolean')node.setAttribute('aria-pressed',String(active));return node;}
+function draw(focus=''){
+ const pr=find('projects'), fi=find('filters'), list=find('tasks');
+ pr.replaceChildren();fi.replaceChildren();list.replaceChildren();const [name,tasks]=data[project];
+ find('project-title').textContent=name;
+ const done=tasks.filter(x=>x[1]===2).length, percent=Math.round(done/tasks.length*100);
+ find('summary').textContent='Готово '+done+' из '+tasks.length+' · '+percent+'%';
+ find('progress').value=percent;
+ data.forEach(([label],i)=>{const a=b(pr,label,'tab',i===project);a.id='project-'+i;a.addEventListener('click',()=>{project=i;filter=-1;find('message').textContent='Открыт проект: '+label;draw(a.id);});});
+ [-1,0,1,2].forEach(i=>{const a=b(fi,i===-1?'Все задачи':words[i],'filter',i===filter);a.id='filter-'+i;a.addEventListener('click',()=>{filter=i;find('message').textContent='Фильтр: '+a.textContent;draw(a.id);});});
+ tasks.forEach(([label,s],i)=>{
+  if(filter!==-1&&filter!==s)return;
+  const card=el(list,'li','','task'), copy=el(card,'div');el(copy,'h3',label);el(copy,'p',words[s]);
+  const btn=b(card,next[s],'move');btn.id='task-'+i;btn.setAttribute('aria-label',next[s]+': '+label);
+  btn.addEventListener('click',()=>{data[project][1][i][1]=(s+1)%3;find('message').textContent=label+': '+words[(s+1)%3];draw(filter===-1?btn.id:'filter-'+filter);});
+ });
+ find('empty').hidden=list.children.length>0;
+ if(focus)find(focus)?.focus();
+}
+find('reset').addEventListener('click',()=>{data=structuredClone(base);project=0;filter=-1;find('message').textContent='Примеры данных восстановлены.';draw('reset');});
+draw();
+</script></body></html>
