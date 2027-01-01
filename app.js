@@ -8,8 +8,6 @@ const actions=document.getElementById('panel-actions');
 const menu=document.getElementById('mobile-nav');
 const toggle=document.querySelector('.menu-toggle');
 const narrow=matchMedia('(max-width: 890px)');
-const demoFile=window.TASKFLOW_DEMO ? URL.createObjectURL(new Blob([window.TASKFLOW_DEMO],{type:'text/html;charset=utf-8'})) : 'demo.html';
-document.querySelectorAll('a[download]').forEach(a=>{a.href=demoFile;});
 let opener=null, fromBackdrop=false;
 const price={
  basic:['Базовый','4 990 ₽',['Модель для одного пользователя','Основные функции','Обновления на один год в примере']],
@@ -17,17 +15,17 @@ const price={
  business:['Бизнес','от 24 990 ₽',['Модель для компании от десяти пользователей','Роли и права доступа','Персональная поддержка в примере']]
 };
 const lists={
- docs:{title:'Документация',lead:'Быстрый старт в офлайн-песочнице.',items:[
-  ['Скачайте файл','Кнопка «Скачать интерфейс» сохраняет TaskFlow-Interactive.html. Откройте его в браузере: установка, подключение к интернету и регистрация не нужны.'],
-  ['Попробуйте доску','Выберите проект и смените статус задачи. Счётчик прогресса обновится сразу.'],
-  ['Сбросьте пример','Данные вымышлены. Изменения хранятся до перезагрузки файла и никуда не отправляются. Коммерческая лицензия не активируется.']
+ docs:{title:'Документация',lead:'Обзор концепта управления задачами.',items:[
+  ['Изучите интерфейс','На странице показаны основные экраны и возможности TaskFlow.'],
+  ['Работайте с проектами','Концепт включает управление задачами, статусы и отслеживание прогресса.'],
+  ['О примере','Данные на странице иллюстративные. Коммерческая лицензия не активируется.']
  ]},
- features:{title:'Возможности TaskFlow',lead:'Что можно попробовать сейчас и что предусмотрено концептом.',items:[
-  ['В интерактивной версии','Три проекта, фильтр статусов и интерактивная доска. Можно менять статусы и видеть долю завершённых задач.'],
-  ['В концепте','Работа с ролями и доступами, аналитика проектов и автоматизация повторяющихся действий. Эти функции не подключены в офлайн-примере.']
+ features:{title:'Возможности TaskFlow',lead:'Что предусмотрено концептом.',items:[
+  ['Задачи и проекты','Три проекта, фильтр статусов, доска и доля завершённых задач.'],
+  ['В концепте','Работа с ролями и доступами, аналитика проектов и автоматизация повторяющихся действий. Эти функции показаны как часть концепта.']
  ]},
  contact:{title:'Контакты',lead:'Это концепт. Отдела продаж и приёма заявок нет.',items:[
-  ['Чтобы изучить возможности','Откройте интерактивную доску или инструкцию. Файлы работают локально и не требуют контактных данных.']
+  ['Чтобы изучить возможности','Посмотрите описание возможностей TaskFlow. Контактные данные не требуются.']
  ]}
 };
 function add(parent,tag,text,klass){
@@ -53,7 +51,7 @@ function render(mode){
   add(content,'p',sum,'panel-price');const list=add(content,'ul');
   items.forEach(item=>add(list,'li',item));
  }
- const download=makeLink('Скачать интерфейс',demoFile,'btn-lilac');download.download='TaskFlow-Interactive.html';
+  const overview=add(actions,'button','Возможности','btn btn-lilac');overview.type='button';overview.dataset.panel='features';if(mode==='features')overview.remove();
  if(mode!=='docs'){
   const docs=add(actions,'button','Документация','btn btn-ghost');docs.type='button';docs.dataset.panel='docs';
  }
